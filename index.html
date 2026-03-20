@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>住まいと暮らしチェック｜志木モデル</title>
+
+<style>
+:root{
+  --main:#4f7f6a;
+  --sub:#eaf3ef;
+  --accent:#6aa98a;
+  --bg:#f6f8f7;
+  --card:#ffffff;
+  --text:#333;
+  --muted:#777;
+  --yes:#e57373;
+  --no:#66bb6a;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  color:var(--text);
+}
+
+.wrap{
+  max-width:640px;
+  margin:auto;
+  padding:18px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:24px;
+  padding:28px 20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+h1{
+  font-size:28px;
+  text-align:center;
+  color:var(--main);
+  margin:0 0 18px;
+}
+
+h2{
+  font-size:22px;
+  color:var(--main);
+  margin-top:26px;
+}
+
+p{
+  font-size:19px;
+  line-height:1.9;
+}
+
+.small{
+  font-size:15px;
+  color:var(--muted);
+}
+
+button{
+  width:100%;
+  border:none;
+  border-radius:16px;
+  padding:22px;
+  font-size:24px;
+  font-weight:700;
+  margin-top:14px;
+}
+
+.start{background:#90caf9;color:#fff}
+.back{background:#ccc;color:#fff}
+.restart{background:#555;color:#fff}
+.yes{background:var(--yes);color:#fff}
+.no{background:var(--no);color:#fff}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.progress{
+  text-align:right;
+  font-size:16px;
+  color:var(--muted);
+}
+
+.bar{
+  height:10px;
+  background:#e0e0e0;
+  border-radius:999px;
+  margin:8px 0 16px;
+}
+
+.barInner{
+  height:100%;
+  background:linear-gradient(90deg,var(--main),var(--accent));
+}
+
+.domain{
+  background:var(--sub);
+  padding:6px 12px;
+  border-radius:999px;
+  display:inline-block;
+  font-weight:700;
+  margin-bottom:10px;
+}
+
+.q{
+  font-size:23px;
+  font-weight:700;
+  line-height:1.8;
+  margin-bottom:20px;
+}
+
+.resultBox{
+  background:var(--sub);
+  padding:16px;
+  border-radius:16px;
+  font-size:20px;
+  font-weight:700;
+  text-align:center;
+}
+
+.link{
+  display:block;
+  background:#e3f2fd;
+  padding:16px;
+  border-radius:14px;
+  margin-top:10px;
+  font-size:18px;
+  text-decoration:none;
+  color:#1565c0;
+  font-weight:700;
+}
+
+.tel{
+  display:block;
+  background:#fff3e0;
+  padding:18px;
+  border-radius:14px;
+  margin-top:10px;
+  font-size:20px;
+  text-decoration:none;
+  color:#e65100;
+  font-weight:700;
+}
+
+.noteMain{
+  display:block;
+  background:#f3e5f5;
+  padding:18px;
+  border-radius:14px;
+  margin-top:14px;
+  font-size:19px;
+  text-decoration:none;
+  color:#7b1fa2;
+  font-weight:700;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<div id="app" class="card"></div>
+</div>
+
+<script>
+
+const STORAGE="shiki_dx";
+
+const qs=[
+
+["house","住宅・相続","庭の手入れや外回りの片付けを、以前より負担に感じることがある"],
+["house","住宅・相続","家の中に、数年以上使っていない部屋や物置状態の場所がある"],
+["house","住宅・相続","この家を将来どうするかについて、家族との話し合いが不足している"],
+["house","住宅・相続","家の権利証や境界に関する書類が、どこにあるかすぐには分からない"],
+["house","住宅・相続","今の家にあと何年住み続けるか、具体的なイメージが持てていない"],
+
+["iso","人間関係・孤立","近所に、ちょっとした困りごとを気軽に頼める相手がいない"],
+["iso","人間関係・孤立","家族や親戚と連絡を取り合うのは、数ヶ月に一度あるかないかだ"],
+["iso","人間関係・孤立","地域の行事や趣味の集まりなど、外出の機会が以前より減っている"],
+["iso","人間関係・孤立","1日のうち、誰とも一言も会話をしない日がよくある"],
+["iso","人間関係・孤立","体調が悪くなった時に、すぐ連絡できる相手がいない"],
+
+["life","生活機能","重い買い物袋を持って歩くのが、以前より疲れやすくなった"],
+["life","生活機能","部屋の段差など、家の作りが不便だと感じることが増えた"],
+["life","生活機能","ゴミ出しや掃除など、当たり前の家事が少し面倒になり始めている"],
+["life","生活機能","電球交換や修繕など、家の維持管理を後回しにしている"],
+["life","生活機能","以前に比べて家の中で過ごす時間が長くなり、外出が億劫だ"],
+
+["health","健康","以前より疲れが取れにくいと感じる"],
+["health","健康","食事の準備が面倒で簡単なものが増えた"],
+["health","健康","物忘れが少し増えたと感じる"],
+["health","健康","趣味や外出への関心が下がった"],
+["health","健康","薬の管理に不安を感じ始めている"],
+
+["money","お金","支払い管理を負担に感じる"],
+["money","お金","修理費など将来の住まい費用が不安"],
+["money","お金","施設費用などの目処が立っていない"],
+["money","お金","通帳印鑑の場所を他人が知らない"],
+["money","お金","お金のトラブルが起きそうで怖い"],
+
+["end","終活","緊急連絡先を共有していない"],
+["end","終活","家財整理が進んでいない"],
+["end","終活","医療介護の希望を書いていない"],
+["end","終活","住み替え判断を先送りしている"],
+["end","終活","相談できる専門家がいない"]
+
+];
+
+let i=0;
+let a=JSON.parse(localStorage.getItem(STORAGE)||"[]");
+const app=document.getElementById("app");
+
+function start(){
+app.innerHTML=`
+<h1>住まいと暮らしチェック</h1>
+<p>暮らしの変化に早く気づくためのチェックです。<br><br>
+空き家は突然生まれるのではなく、生活の変化が重なって起きます。</p>
+${a.length>0?`<button class="start" onclick="resume()">つづきから再開</button>`:""}
+<button class="start" onclick="reset()">最初からはじめる</button>
+`;
+}
+
+function resume(){i=a.length;q()}
+
+function reset(){localStorage.removeItem(STORAGE);a=[];i=0;q()}
+
+function q(){
+if(i>=qs.length){result();return}
+let p=Math.round((i+1)/qs.length*100)
+app.innerHTML=`
+<div class="progress">${i+1}/${qs.length}</div>
+<div class="bar"><div class="barInner" style="width:${p}%"></div></div>
+<div class="domain">${qs[i][1]}</div>
+<div class="q">${qs[i][2]}</div>
+<div class="grid">
+<button class="yes" onclick="ans(1)">はい</button>
+<button class="no" onclick="ans(0)">いいえ</button>
+</div>
+<button class="back" onclick="back()">← 戻る</button>
+`;
+}
+
+function ans(v){a[i]=v;i++;localStorage.setItem(STORAGE,JSON.stringify(a));q()}
+
+function back(){if(i>0){i--;a=a.slice(0,i);localStorage.setItem(STORAGE,JSON.stringify(a));q()}else start()}
+
+function result(){
+
+let s={house:0,iso:0,life:0,health:0,money:0,end:0}
+qs.forEach((q,n)=>s[q[0]]+=a[n]||0)
+
+let sorted=Object.entries(s).sort((x,y)=>y[1]-x[1])
+
+app.innerHTML=`
+<h1>チェック結果</h1>
+
+<h2>今の状態</h2>
+<p>大切なのは点数ではなく、変化に早く気づくことです。<br>
+暮らし・健康・人とのつながり・お金などが重なって、住まいの問題は起きます。</p>
+
+<h2>気になる分野</h2>
+<p>${sorted[0][0]}　${sorted[0][1]}点</p>
+
+<h2>最初の一歩</h2>
+<p>
+・家族に一度話す<br>
+・書類や連絡先を確認する<br>
+・地域包括支援センターに相談する
+</p>
+
+<h2>相談先</h2>
+
+<a class="tel" href="tel:0484718201">中央 048-471-8201</a>
+<a class="tel" href="tel:0484713555">南部 048-471-3555</a>
+<a class="tel" href="tel:0484714165">北部 048-471-4165</a>
+
+<h2>関連リンク</h2>
+
+<a class="link" href="https://note.com/shiki_model/n/n55041d8e6282" target="_blank">リスク関連リンク①</a>
+<a class="link" href="https://note.com/shiki_model/n/n932d5a92da11" target="_blank">リスク関連リンク②</a>
+
+<a class="noteMain" href="https://note.com/shiki_model" target="_blank">志木モデルnote</a>
+
+<a class="noteMain" href="https://www.youtube.com/@Shiki-Model" target="_blank">志木モデルYouTube</a>
+
+<button class="restart" onclick="reset()">もう一度チェックする</button>
+`;
+}
+
+start();
+
+</script>
+</body>
+</html>
